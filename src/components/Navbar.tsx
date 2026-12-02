@@ -4,10 +4,9 @@ import { Menu, X } from 'lucide-react'
 import { personal } from '../data/portfolio'
 
 const navLinks = [
-  { label: 'About', href: '#about' },
   { label: 'Projects', href: '#projects' },
   { label: 'Experience', href: '#experience' },
-  { label: 'Services', href: '#services' },
+  { label: 'Recognition', href: '#recognition' },
 ]
 
 export default function Navbar() {

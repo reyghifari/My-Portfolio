@@ -1,17 +1,13 @@
 import { motion } from 'framer-motion'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { personal } from '../data/portfolio'
+import AnimatedCounter from './ui/AnimatedCounter'
+
+const ease = [0.16, 1, 0.3, 1] as const
 
 const lineUp = {
   hidden: { y: '110%' },
-  show: (i: number) => ({
-    y: 0,
-    transition: {
-      duration: 1,
-      delay: 0.2 + i * 0.12,
-      ease: [0.16, 1, 0.3, 1] as const,
-    },
-  }),
+  show: { y: 0, transition: { duration: 1, delay: 0.2, ease } },
 }
 
 const fade = {
@@ -19,19 +15,24 @@ const fade = {
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.8,
-      delay: 0.5 + i * 0.12,
-      ease: [0.16, 1, 0.3, 1] as const,
-    },
+    transition: { duration: 0.8, delay: 0.5 + i * 0.12, ease },
   }),
 }
+
+const statement: { text: string; italic?: boolean }[] = [
+  { text: 'A mobile engineer', italic: true },
+  { text: 'building Android & iOS apps that blend performance, user experience, and intelligent automation.' },
+]
+
+const words = statement.flatMap((s) =>
+  s.text.split(' ').map((w) => ({ text: w, italic: s.italic })),
+)
 
 export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative mx-auto flex min-h-[100svh] max-w-[1600px] flex-col justify-center px-5 pb-16 pt-28 sm:px-8 sm:pt-32"
+      className="relative mx-auto flex min-h-[100svh] max-w-[1600px] flex-col justify-center px-5 pb-10 pt-24 sm:px-8 sm:pt-28"
     >
       {/* availability */}
       <motion.div
@@ -39,7 +40,7 @@ export default function Hero() {
         custom={0}
         initial="hidden"
         animate="show"
-        className="mb-8 flex items-center gap-2.5 text-sm text-gray-500"
+        className="mb-4 flex items-center gap-2.5 text-sm text-gray-500 sm:mb-6"
       >
         <span className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-50" />
@@ -50,37 +51,66 @@ export default function Hero() {
 
       {/* giant type */}
       <h1 className="font-bold leading-[0.82] tracking-tightest text-cream">
-        <span className="block overflow-hidden">
+        <span className="block overflow-hidden pb-[0.04em]">
           <motion.span
-            custom={0}
             variants={lineUp}
             initial="hidden"
             animate="show"
-            className="block text-[19vw] sm:text-[16vw] lg:text-[15rem]"
+            className="block text-[22vw] sm:text-[16vw] lg:text-[min(15rem,26vh)]"
           >
             Raihan
-            <span className="align-top font-serif-italic text-[6vw] text-primary sm:text-[4vw] lg:text-8xl">
+            <span className="align-top font-serif-italic text-[7vw] text-primary sm:text-[4vw] lg:text-[min(6rem,10vh)]">
               *
             </span>
           </motion.span>
         </span>
       </h1>
 
-      {/* lower row — intro + quick facts */}
-      <div className="mt-12 grid gap-10 border-t border-black/10 pt-10 lg:grid-cols-[1.4fr_1fr] lg:items-start lg:gap-16">
-        <motion.div variants={fade} custom={1} initial="hidden" animate="show">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-cream">
+      {/* about row */}
+      <div className="mt-8 grid gap-8 border-t border-black/10 pt-8 lg:mt-10 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16 lg:pt-10">
+        <div>
+          <motion.p
+            variants={fade}
+            custom={1}
+            initial="hidden"
+            animate="show"
+            className="text-xs font-bold uppercase tracking-[0.18em] text-gray-500"
+          >
             {personal.name}
-          </p>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-500">
-            {personal.roles.join(' • ')}. Building Android apps with Kotlin,
-            Jetpack Compose, AI integration & document-scanning technology.
-          </p>
+          </motion.p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          {/* statement — words rise in one by one */}
+          <motion.p
+            initial="hidden"
+            animate="show"
+            transition={{ staggerChildren: 0.03, delayChildren: 0.7 }}
+            className="mt-3 max-w-2xl text-balance text-2xl font-bold leading-[1.2] tracking-tight text-cream sm:text-3xl"
+          >
+            {words.map((w, i) => (
+              <span key={i} className="mr-[0.22em] inline-block overflow-hidden pb-[0.08em] align-top">
+                <motion.span
+                  variants={{
+                    hidden: { y: '110%' },
+                    show: { y: 0, transition: { duration: 0.7, ease } },
+                  }}
+                  className={`inline-block ${w.italic ? 'font-serif-italic font-normal text-primary' : ''}`}
+                >
+                  {w.text}
+                </motion.span>
+              </span>
+            ))}
+          </motion.p>
+
+          <motion.div
+            variants={fade}
+            custom={4}
+            initial="hidden"
+            animate="show"
+            className="mt-6 flex flex-wrap items-center gap-3"
+          >
             <a
               href="#projects"
-              className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-bold text-white transition-transform duration-300 hover:scale-105"
+              className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-bold text-white transition-transform duration-300 hover:scale-105"
             >
               View Projects
               <ArrowDownRight
@@ -90,7 +120,7 @@ export default function Hero() {
             </a>
             <a
               href="#contact"
-              className="group inline-flex items-center gap-2 rounded-full border border-black/15 px-7 py-4 text-sm font-bold text-cream transition-colors duration-300 hover:border-primary"
+              className="group inline-flex items-center gap-2 rounded-full border border-black/15 px-6 py-3.5 text-sm font-bold text-cream transition-colors duration-300 hover:border-primary"
             >
               Contact Me
               <ArrowUpRight
@@ -98,50 +128,28 @@ export default function Hero() {
                 className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
               />
             </a>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
 
-        {/* quick facts */}
-        <motion.dl
-          variants={fade}
-          custom={2}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-2 gap-x-8 gap-y-6 sm:max-w-sm lg:justify-self-end"
-        >
-          <div>
-            <dt className="text-xs uppercase tracking-[0.15em] text-gray-400">
-              Experience
-            </dt>
-            <dd className="mt-1 font-serif-italic text-2xl text-cream">
-              4+ Years
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs uppercase tracking-[0.15em] text-gray-400">
-              Based in
-            </dt>
-            <dd className="mt-1 font-serif-italic text-2xl text-cream">
-              {personal.location}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs uppercase tracking-[0.15em] text-gray-400">
-              Focus
-            </dt>
-            <dd className="mt-1 font-serif-italic text-2xl text-cream">
-              Android · iOS · AI
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs uppercase tracking-[0.15em] text-gray-400">
-              Availability
-            </dt>
-            <dd className="mt-1 font-serif-italic text-2xl text-cream">
-              Freelance
-            </dd>
-          </div>
-        </motion.dl>
+        {/* stats */}
+        <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:grid-cols-2">
+          {personal.stats.map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 20, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.9 + i * 0.1, ease }}
+              className="lg:rounded-2xl lg:border lg:border-black/5 lg:bg-card lg:p-5"
+            >
+              <div className="font-serif-italic text-3xl text-primary sm:text-4xl lg:text-5xl">
+                <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+              </div>
+              <div className="mt-1 text-[11px] leading-tight text-gray-500 sm:text-sm">
+                {stat.label}
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   )

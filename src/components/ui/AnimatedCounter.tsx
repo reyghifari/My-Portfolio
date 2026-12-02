@@ -14,7 +14,7 @@ export default function AnimatedCounter({
   duration = 1400,
 }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-20% 0px' })
+  const isInView = useInView(ref, { once: true })
   const [display, setDisplay] = useState(0)
 
   useEffect(() => {

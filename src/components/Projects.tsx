@@ -33,7 +33,16 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        <div className="overflow-hidden rounded-3xl border border-black/10 bg-card-2">
+        {/* Tilts up flat as it scrolls in, like a phone being picked up. */}
+        <motion.div
+          initial={{ opacity: 0, rotateX: 22, scale: 0.92, y: 40 }}
+          whileInView={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
+          viewport={{ once: true, margin: '-10% 0px' }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          whileHover={{ y: -6 }}
+          style={{ transformPerspective: 1200 }}
+          className="overflow-hidden rounded-3xl border border-black/10 bg-card-2 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.25)]"
+        >
           {/* All images share one grid cell, so the frame grows to the tallest
               image and nothing is cropped. */}
           <div className="grid items-center">
@@ -74,7 +83,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Info */}

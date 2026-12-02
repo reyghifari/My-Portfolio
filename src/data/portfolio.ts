@@ -1,4 +1,4 @@
-import { Smartphone, Sparkles, Compass, type LucideIcon } from 'lucide-react'
+import { Smartphone, Apple, Sparkles, Compass, type LucideIcon } from 'lucide-react'
 
 export const personal = {
   name: 'Kgs Muhammad Raihan Ghifari',
@@ -10,7 +10,7 @@ export const personal = {
   intro:
     'Google-certified Android Engineer with 4+ years shipping production apps in Kotlin and Jetpack Compose.',
   location: 'Indonesia',
-  availability: 'Available for Full-Time · Project-Based · Freelance · Remote',
+  availability: 'Available for Freelance · Remote',
   email: 'kgsmraihanghifari@gmail.com',
   links: {
     email: 'mailto:kgsmraihanghifari@gmail.com',
@@ -20,31 +20,11 @@ export const personal = {
   },
   stats: [
     { value: 4, suffix: '+', label: 'Years Experience' },
-    { value: 10, suffix: '+', label: 'Apps Shipped' },
-    { value: 5, suffix: '+', label: 'Companies Served' },
+    { value: 12, suffix: '+', label: 'Apps Shipped' },
+    { value: 6, suffix: '+', label: 'Companies Served' },
     { value: 1, suffix: '', label: 'Global Hackathon Win' },
   ],
 }
-
-export interface Skill {
-  name: string
-  blurb: string
-}
-
-export const skills: Skill[] = [
-  { name: 'Kotlin', blurb: 'Primary language — idiomatic, concise, expressive.' },
-  { name: 'Android SDK', blurb: 'Deep platform knowledge across all API levels.' },
-  { name: 'Jetpack Compose', blurb: 'Declarative, reactive modern Android UI.' },
-  { name: 'XML UI', blurb: 'Legacy view systems & custom components.' },
-  { name: 'MVVM', blurb: 'Reactive, testable presentation architecture.' },
-  { name: 'Clean Architecture', blurb: 'Modular, layered, maintainable codebases.' },
-  { name: 'Hilt', blurb: 'Dependency injection at scale.' },
-  { name: 'Coroutines', blurb: 'Structured concurrency with Flow.' },
-  { name: 'Room', blurb: 'Robust local persistence layer.' },
-  { name: 'Firebase', blurb: 'Crashlytics, analytics, remote config.' },
-  { name: 'TensorFlow Lite', blurb: 'On-device inference for mobile.' },
-  { name: 'Git', blurb: 'Version control & collaborative workflows.' },
-]
 
 export interface Project {
   id: string
@@ -123,6 +103,37 @@ export const projects: Project[] = [
     ],
     link: 'https://play.google.com/store/apps/details?id=id.co.raihan.gomuslimapp&hl=id',
   },
+  {
+    id: 'flyermax',
+    number: '05',
+    title: 'FlyerMax',
+    category: 'Retail & Lifestyle',
+    description:
+      'Everyday app for expats in Saudi Arabia: weekly flyers from 25 supermarkets, live SAR remittance rates, gold & silver prices, and prayer times. Native Kotlin & Jetpack Compose app backed by a serverless Cloudflare Workers + Durable Objects layer.',
+    tech: ['Kotlin', 'Jetpack Compose', 'Cloudflare Workers', 'Durable Objects'],
+    images: [
+      '/portfolio/flyermax/flyermax1.webp',
+      '/portfolio/flyermax/flyermax2.webp',
+      '/portfolio/flyermax/flyermax3.webp',
+      '/portfolio/flyermax/flyermax4.webp',
+    ],
+  },
+  {
+    id: 'koskita',
+    number: '06',
+    title: 'KosKita',
+    category: 'PropTech',
+    description:
+      'Boarding-house management for Indonesian kos owners — rooms, tenants, rent bills and income in one app. Built solo end to end: product spec, UI design, native Android app and Firebase backend, with 1-tap WhatsApp reminders and a freemium Pro tier.',
+    tech: ['Kotlin', 'Jetpack Compose', 'Firebase', 'Cloud Firestore'],
+    images: [
+      '/portfolio/koskita/koskita1.webp',
+      '/portfolio/koskita/koskita2.webp',
+      '/portfolio/koskita/koskita3.webp',
+      '/portfolio/koskita/koskita4.webp',
+    ],
+    link: 'https://play.google.com/store/apps/details?id=id.ucingoyen.kosku',
+  },
 ]
 
 export interface Experience {
@@ -135,9 +146,17 @@ export interface Experience {
 
 export const experiences: Experience[] = [
   {
+    role: 'Mobile Engineer',
+    company: 'Appfuxion Consulting',
+    period: 'Sep 2026 – Present',
+    description:
+      'Building and delivering native mobile applications for consulting clients, from architecture and feature development to production releases.',
+    tags: ['Kotlin', 'Jetpack Compose', 'Clean Architecture'],
+  },
+  {
     role: 'Android Engineer',
     company: 'Bank DKI',
-    period: 'Feb 2026 – Present',
+    period: 'Feb 2026 – Aug 2026',
     description:
       'Architected critical banking modules including User Onboarding, Device Binding, and Secure User Activation flows. Engineered a scalable API layer using OkHttp with MVVM & Clean Architecture.',
     tags: ['Clean Architecture', 'MVVM', 'OkHttp', 'Security'],
@@ -198,6 +217,13 @@ export const services: Service[] = [
     description:
       'Production-grade native Android apps in Kotlin & Jetpack Compose, built on clean, scalable architecture.',
     points: ['Kotlin · Compose', 'Clean Architecture', 'Play Store delivery'],
+  },
+  {
+    icon: Apple,
+    title: 'iOS App Development',
+    description:
+      'Native iOS apps in Swift & SwiftUI, or shared logic with Kotlin Multiplatform to ship on both platforms faster.',
+    points: ['Swift · SwiftUI', 'Kotlin Multiplatform', 'App Store delivery'],
   },
   {
     icon: Sparkles,

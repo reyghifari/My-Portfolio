@@ -45,7 +45,7 @@ export default function Hero() {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-50" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
         </span>
-        Available for work
+        Available for freelance
       </motion.div>
 
       {/* giant type */}
@@ -130,7 +130,7 @@ export default function Hero() {
               Focus
             </dt>
             <dd className="mt-1 font-serif-italic text-2xl text-cream">
-              Android · AI
+              Android · iOS · AI
             </dd>
           </div>
           <div>
@@ -138,7 +138,7 @@ export default function Hero() {
               Availability
             </dt>
             <dd className="mt-1 font-serif-italic text-2xl text-cream">
-              Open to work
+              Freelance
             </dd>
           </div>
         </motion.dl>

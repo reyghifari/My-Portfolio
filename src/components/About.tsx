@@ -61,9 +61,9 @@ export default function About() {
   )
 
   return (
-    <section id="about" className="px-3 py-12 sm:px-5 sm:py-20">
+    <section id="about" className="px-3 py-8 sm:px-5 sm:py-12">
       <div className="mx-auto max-w-[1400px]">
-        <div className="rounded-[1.75rem] border border-black/5 bg-card px-6 py-16 sm:rounded-[2.5rem] sm:px-12 sm:py-28 lg:py-36">
+        <div className="rounded-[1.75rem] border border-black/5 bg-card px-6 py-16 sm:rounded-[2.5rem] sm:px-12 sm:py-20 lg:py-24">
           <div className="mx-auto max-w-4xl text-center">
             <motion.p
               initial={{ opacity: 0, y: 12 }}

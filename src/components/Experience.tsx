@@ -5,12 +5,12 @@ import WordsPullUpMultiStyle from './ui/WordsPullUpMultiStyle'
 
 export default function Experience() {
   return (
-    <section id="experience" className="relative px-5 py-28 sm:px-8 sm:py-36">
+    <section id="experience" className="relative px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-5xl">
         <SectionLabel>Experience</SectionLabel>
 
         <WordsPullUpMultiStyle
-          className="mb-20 text-4xl font-bold leading-[1.05] tracking-tightest text-cream sm:text-6xl"
+          className="mb-12 text-4xl font-bold leading-[1.05] tracking-tightest text-cream sm:text-6xl"
           words={[
             { text: 'A' },
             { text: 'track' },

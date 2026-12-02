@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { projects, type Project } from '../data/portfolio'
 import SectionLabel from './ui/SectionLabel'
@@ -7,7 +7,17 @@ import WordsPullUpMultiStyle from './ui/WordsPullUpMultiStyle'
 
 function ProjectRow({ project, index }: { project: Project; index: number }) {
   const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
   const reversed = index % 2 === 1
+  const reduceMotion = useReducedMotion()
+  const count = project.images.length
+
+  // Auto-advance; keyed on `active` so a manual pick restarts the timer.
+  useEffect(() => {
+    if (paused || reduceMotion || count < 2) return
+    const t = setTimeout(() => setActive((a) => (a + 1) % count), 4500)
+    return () => clearTimeout(t)
+  }, [active, paused, count, reduceMotion])
 
   return (
     <motion.article
@@ -18,28 +28,30 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
       className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16"
     >
       {/* Visual */}
-      <div className={reversed ? 'lg:order-2' : ''}>
-        <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-black/10 bg-card-2">
-          <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
-
-          {project.images.map((src, i) => (
-            <motion.img
-              key={src}
-              src={src}
-              alt={`${project.title} screenshot ${i + 1}`}
-              loading="lazy"
-              animate={{ opacity: active === i ? 1 : 0 }}
-              transition={{ duration: 0.6, ease: 'easeInOut' }}
-              className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1.2s] ease-out group-hover:scale-110"
-            />
-          ))}
-
-          <span className="absolute left-5 top-5 z-30 rounded-full border border-black/10 bg-white/80 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-cream backdrop-blur-md">
-            {project.category}
-          </span>
+      <div
+        className={reversed ? 'lg:order-2' : ''}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        <div className="overflow-hidden rounded-3xl border border-black/10 bg-card-2">
+          {/* All images share one grid cell, so the frame grows to the tallest
+              image and nothing is cropped. */}
+          <div className="grid items-center">
+            {project.images.map((src, i) => (
+              <motion.img
+                key={src}
+                src={src}
+                alt={`${project.title} screenshot ${i + 1}`}
+                loading="lazy"
+                animate={{ opacity: active === i ? 1 : 0 }}
+                transition={{ duration: 0.6, ease: 'easeInOut' }}
+                className="h-auto w-full [grid-area:1/1]"
+              />
+            ))}
+          </div>
 
           {/* thumbnail strip */}
-          <div className="absolute inset-x-5 bottom-5 z-30 flex gap-2.5">
+          <div className="flex gap-2.5 border-t border-black/5 p-4">
             {project.images.map((src, i) => (
               <button
                 key={src}
@@ -47,7 +59,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}
                 aria-label={`View screenshot ${i + 1}`}
-                className={`h-14 w-11 overflow-hidden rounded-lg border transition-all duration-300 ${
+                className={`h-11 w-16 overflow-hidden rounded-lg border transition-all duration-300 ${
                   active === i
                     ? 'border-primary opacity-100'
                     : 'border-black/20 opacity-60 hover:opacity-100'
@@ -67,8 +79,13 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
 
       {/* Info */}
       <div className={reversed ? 'lg:order-1' : ''}>
-        <div className="font-serif-italic text-6xl text-gray-300 lg:text-7xl">
-          {project.number}
+        <div className="flex items-center gap-4">
+          <span className="font-serif-italic text-6xl text-gray-300 lg:text-7xl">
+            {project.number}
+          </span>
+          <span className="rounded-full border border-black/10 bg-card px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-cream">
+            {project.category}
+          </span>
         </div>
         <h3 className="mt-4 text-3xl font-bold tracking-tight text-cream sm:text-4xl">
           {project.title}
@@ -108,11 +125,11 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
 
 export default function Projects() {
   return (
-    <section id="projects" className="relative px-5 py-28 sm:px-8 sm:py-36">
+    <section id="projects" className="relative px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-7xl">
         <SectionLabel>Featured Projects</SectionLabel>
 
-        <div className="mb-20 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <WordsPullUpMultiStyle
             className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tightest text-cream sm:text-6xl"
             words={[
@@ -132,7 +149,7 @@ export default function Projects() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-28 lg:gap-36">
+        <div className="flex flex-col gap-16 lg:gap-20">
           {projects.map((project, i) => (
             <ProjectRow key={project.id} project={project} index={i} />
           ))}

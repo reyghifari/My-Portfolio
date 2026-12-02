@@ -5,11 +5,11 @@ import WordsPullUpMultiStyle from './ui/WordsPullUpMultiStyle'
 
 export default function Services() {
   return (
-    <section id="services" className="relative px-5 py-28 sm:px-8 sm:py-36">
+    <section id="services" className="relative px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-7xl">
         <SectionLabel>Services</SectionLabel>
 
-        <div className="mb-16 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <WordsPullUpMultiStyle
             className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tightest text-cream sm:text-6xl"
             words={[
@@ -24,8 +24,8 @@ export default function Services() {
             ]}
           />
           <p className="max-w-sm text-gray-400">
-            From a first build to scaling an existing app — end-to-end mobile
-            engineering with intelligence baked in.
+            From a first build to scaling an existing app — end-to-end Android & iOS
+            engineering, available for freelance projects.
           </p>
         </div>
 
@@ -79,7 +79,7 @@ export default function Services() {
         </div>
 
         {/* Recognition strip */}
-        <div className="mt-20">
+        <div className="mt-14">
           <p className="mb-8 text-xs font-bold uppercase tracking-[0.25em] text-gray-500">
             Recognition & Certifications
           </p>

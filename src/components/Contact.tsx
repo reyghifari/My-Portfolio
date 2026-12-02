@@ -13,7 +13,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden px-5 py-28 sm:px-8 sm:py-40"
+      className="relative overflow-hidden px-5 py-16 sm:px-8 sm:py-20"
     >
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[60vh] w-[60vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-card-2/60 blur-[150px]" />
 
@@ -33,17 +33,21 @@ export default function Contact() {
           text="Let's build something"
           className="text-5xl font-bold leading-[1] tracking-tightest text-cream sm:text-7xl lg:text-8xl"
         />
-        <div className="mt-2 overflow-hidden">
+        {/* Trigger on the wrapper: the clipped text itself is never "in view". */}
+        <motion.div
+          className="mt-2 overflow-hidden"
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+        >
           <motion.p
-            initial={{ y: '110%' }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true }}
+            variants={{ hidden: { y: '110%' }, show: { y: 0 } }}
             transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="font-serif-italic text-5xl text-primary sm:text-7xl lg:text-8xl"
           >
             intelligent together.
           </motion.p>
-        </div>
+        </motion.div>
 
         <motion.p
           initial={{ opacity: 0, y: 16 }}
@@ -52,8 +56,8 @@ export default function Contact() {
           transition={{ duration: 0.7, delay: 0.4 }}
           className="mx-auto mt-8 max-w-xl text-lg text-gray-400"
         >
-          Have an Android idea ?
-          I'm open to full-time, freelance, and remote work.
+          Have an Android or iOS app idea? I'm available for freelance
+          projects, fully remote.
         </motion.p>
 
         <motion.a
@@ -70,7 +74,7 @@ export default function Contact() {
           </span>
         </motion.a>
 
-        <div className="mt-16 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {channels.map((c, i) => {
             const Icon = c.icon
             return (

@@ -54,6 +54,21 @@
     text-wrap: balance;
   }
 
+  /* Instagram-story style fill; play state is toggled inline. */
+  .story-fill {
+    transform-origin: left;
+    animation: story linear forwards;
+  }
+
+  @keyframes story {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
   .marquee {
     animation: marquee 40s linear infinite;
   }

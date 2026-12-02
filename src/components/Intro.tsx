@@ -1,37 +1,17 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { motion, useAnimationControls } from 'framer-motion'
+import { Camera, Flashlight, Lock, LockOpen } from 'lucide-react'
 
 /**
- * Opening sequence: a cased phone rises in, the case slides off, the phone
- * flips to its screen, boots, then zooms through the screen into the site.
+ * Opening lock screen: the phone wakes up and the visitor must swipe up to
+ * unlock it, then we zoom through the screen into the site. Enter/Space is
+ * kept only so keyboard users aren't locked out.
  */
-const order = ['case', 'uncase', 'flip', 'boot', 'zoom'] as const
-type Phase = (typeof order)[number]
-
-const schedule: [Phase, number][] = [
-  ['uncase', 750],
-  ['flip', 1250],
-  ['boot', 1950],
-  ['zoom', 2900],
-]
+type Phase = 'locked' | 'unlocking' | 'zoom'
 
 const ease = [0.16, 1, 0.3, 1] as const
 const W = 210
 const H = 440
-
-function CameraModule() {
-  return (
-    <div className="absolute left-4 top-4 grid h-[76px] w-[76px] grid-cols-2 gap-1.5 rounded-[1.4rem] bg-[#262626] p-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="rounded-full bg-[#0b0b0b] shadow-[inset_0_0_0_3px_#333,inset_0_0_0_6px_#111]"
-        />
-      ))}
-      <span className="m-auto h-2.5 w-2.5 rounded-full bg-[#f5e9c8]/80" />
-    </div>
-  )
-}
 
 export default function Intro({
   onReveal,
@@ -40,149 +20,217 @@ export default function Intro({
   onReveal: () => void
   onDone: () => void
 }) {
-  const [phase, setPhase] = useState<Phase>('case')
-  const at = (p: Phase) => order.indexOf(phase) >= order.indexOf(p)
-  const advance = (p: Phase) =>
-    setPhase((cur) => (order.indexOf(p) > order.indexOf(cur) ? p : cur))
+  const [phase, setPhase] = useState<Phase>('locked')
+  const [screenOn, setScreenOn] = useState(false)
+  const [now] = useState(() => new Date())
+  const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  const date = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })
+
+  const lockScreen = useAnimationControls()
+  const [nudged, setNudged] = useState(0)
+
+  const locked = useRef(true)
+
+  const unlock = useCallback(() => {
+    locked.current = false
+    setPhase((p) => (p === 'locked' ? 'unlocking' : p))
+  }, [])
+
+  // A tap or scroll doesn't unlock — it bounces the lock screen to hint "swipe up".
+  const nudge = useCallback(() => {
+    if (!locked.current) return
+    setNudged((n) => n + 1)
+    lockScreen.start({ y: [0, -36, 0], transition: { duration: 0.55, ease: 'easeOut' } })
+  }, [lockScreen])
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
-    const timers = schedule.map(([p, t]) => setTimeout(() => advance(p), t))
+    const wake = setTimeout(() => setScreenOn(true), 650)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        unlock()
+      }
+    }
+    let lastWheel = 0
+    const onWheel = () => {
+      if (Date.now() - lastWheel > 800) nudge()
+      lastWheel = Date.now()
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('wheel', onWheel, { passive: true })
     return () => {
-      timers.forEach(clearTimeout)
+      clearTimeout(wake)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('wheel', onWheel)
       document.body.style.overflow = ''
     }
-  }, [])
+  }, [unlock, nudge])
 
   useEffect(() => {
-    if (phase !== 'zoom') return
-    document.body.style.overflow = ''
-    onReveal()
+    if (phase === 'unlocking') {
+      lockScreen.start({
+        y: '-105%',
+        transition: { duration: 0.6, ease: [0.65, 0, 0.35, 1] },
+      })
+      const t = setTimeout(() => setPhase('zoom'), 650)
+      return () => clearTimeout(t)
+    }
+    if (phase === 'zoom') {
+      document.body.style.overflow = ''
+      onReveal()
+    }
   }, [phase])
 
+  const unlocked = phase !== 'locked'
+  const zooming = phase === 'zoom'
   // Enough scale for the screen to cover the viewport.
   const zoomScale = Math.max(window.innerWidth / W, window.innerHeight / H) * 1.5
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-ink"
-      animate={{ opacity: at('zoom') ? 0 : 1 }}
-      transition={{ duration: 0.45, delay: at('zoom') ? 0.4 : 0 }}
-      onAnimationComplete={() => at('zoom') && onDone()}
-      onClick={() => advance('zoom')}
-      role="presentation"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink"
+      animate={{ opacity: zooming ? 0 : 1 }}
+      transition={{ duration: 0.45, delay: zooming ? 0.4 : 0 }}
+      onAnimationComplete={() => zooming && onDone()}
+      role="dialog"
+      aria-label="Swipe up on the phone to unlock the portfolio, or press Enter"
     >
       {/* floor shadow */}
       <motion.div
         className="absolute h-6 rounded-[50%] bg-black/15 blur-xl"
         style={{ width: W * 0.9, top: `calc(50% + ${H / 2 + 24}px)` }}
         initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: at('zoom') ? 0 : 1, scale: 1 }}
+        animate={{ opacity: zooming ? 0 : 1, scale: 1 }}
         transition={{ duration: 0.7, ease }}
       />
 
       <motion.div
-        style={{ width: W, height: H, perspective: 1400 }}
-        className="relative"
+        style={{ width: W, height: H }}
+        className="relative rounded-[2.6rem] bg-[#111] p-[7px] shadow-2xl"
         initial={{ y: 80, opacity: 0, scale: 0.9 }}
-        animate={
-          at('zoom')
-            ? { y: 0, opacity: 1, scale: zoomScale }
-            : { y: 0, opacity: 1, scale: 1 }
-        }
+        animate={{ y: 0, opacity: 1, scale: zooming ? zoomScale : 1 }}
         transition={
-          at('zoom')
+          zooming
             ? { duration: 0.85, ease: [0.7, 0, 0.84, 0] }
             : { duration: 0.7, ease }
         }
       >
-        {/* flipper */}
-        <motion.div
-          className="relative h-full w-full [transform-style:preserve-3d]"
-          animate={{ rotateY: at('flip') ? 180 : 0 }}
-          transition={{ duration: 0.8, ease: [0.65, 0, 0.35, 1] }}
-        >
-          {/* back */}
-          <div className="absolute inset-0 rounded-[2.6rem] bg-gradient-to-br from-[#2a2a2a] via-[#1a1a1a] to-[#0f0f0f] shadow-2xl [backface-visibility:hidden]">
-            <CameraModule />
-            <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-serif-italic text-3xl text-white/40">
-              KMRG.
-            </span>
+        <div className="relative h-full w-full overflow-hidden rounded-[2.15rem] bg-ink">
+          {/* home screen behind the lock screen */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <motion.span
+              className="text-5xl font-bold tracking-tightest text-cream"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={unlocked ? { scale: 1, opacity: 1 } : {}}
+              transition={{ duration: 0.6, delay: 0.15, ease }}
+            >
+              Raihan
+              <span className="align-top font-serif-italic text-2xl">*</span>
+            </motion.span>
           </div>
 
-          {/* front */}
-          <div className="absolute inset-0 rounded-[2.6rem] bg-[#111] p-[7px] shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            <div className="relative h-full w-full overflow-hidden rounded-[2.15rem] bg-ink">
-              <div className="flex items-center justify-between px-6 pt-3 text-[10px] font-bold text-cream">
-                <span>9:41</span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-3 rounded-sm bg-cream" />
-                  <span className="h-2 w-4 rounded-sm border border-cream" />
-                </span>
-              </div>
-              <span className="absolute left-1/2 top-2 h-6 w-20 -translate-x-1/2 rounded-full bg-[#111]" />
+          {/* lock screen — drag it up to unlock */}
+          <motion.div
+            drag={unlocked ? false : 'y'}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.9, bottom: 0.05 }}
+            dragSnapToOrigin
+            onDragEnd={(_, info) => {
+              // A real swipe: far enough, or a fast flick that still travels a bit.
+              const dy = info.offset.y
+              if (dy < -90 || (dy < -40 && info.velocity.y < -500)) unlock()
+            }}
+            onTap={nudge}
+            animate={lockScreen}
+            className="absolute inset-0 flex cursor-grab touch-none flex-col bg-gradient-to-b from-[#2b2b2b] via-[#1b1b1b] to-[#0d0d0d] text-white active:cursor-grabbing"
+          >
+            {/* status bar + dynamic island */}
+            <div className="flex items-center justify-between px-6 pt-3 text-[10px] font-bold">
+              <span>{time}</span>
+              <span className="flex items-center gap-1">
+                <span className="h-2 w-3 rounded-sm bg-white" />
+                <span className="h-2 w-4 rounded-sm border border-white" />
+              </span>
+            </div>
+            <span className="absolute left-1/2 top-2 h-6 w-20 -translate-x-1/2 rounded-full bg-black" />
 
-              {/* boot content */}
-              <motion.div
-                className="absolute inset-0 flex flex-col items-center justify-center"
-                initial={{ opacity: 0, scale: 0.85 }}
-                animate={at('boot') ? { opacity: 1, scale: 1 } : {}}
-                transition={{ duration: 0.6, ease }}
+            <motion.div
+              className="flex flex-1 flex-col items-center"
+              initial={{ opacity: 0, y: 10 }}
+              animate={screenOn ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, ease }}
+            >
+              <motion.span
+                className="mt-5"
+                animate={unlocked ? { scale: [1, 1.25, 1] } : {}}
+                transition={{ duration: 0.4 }}
               >
-                <span className="text-5xl font-bold tracking-tightest text-cream">
-                  Raihan
-                  <span className="align-top font-serif-italic text-2xl">*</span>
-                </span>
-                <span className="mt-2 text-[11px] uppercase tracking-[0.25em] text-gray-500">
-                  Mobile Engineer
-                </span>
+                {unlocked ? <LockOpen size={16} /> : <Lock size={16} />}
+              </motion.span>
+              <span className="mt-2 text-[11px] font-medium text-white/70">{date}</span>
+              <span className="text-[56px] font-bold leading-none tracking-tight">{time}</span>
+
+              {/* notification */}
+              <motion.div
+                className="mx-3 mt-6 w-[calc(100%-1.5rem)] rounded-2xl bg-white/10 p-3 backdrop-blur-md"
+                initial={{ opacity: 0, y: 16, scale: 0.95 }}
+                animate={screenOn ? { opacity: 1, y: 0, scale: 1 } : {}}
+                transition={{ duration: 0.6, delay: 0.5, ease }}
+              >
+                <div className="flex items-center gap-2 text-[9px] uppercase tracking-wider text-white/60">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-md bg-white font-serif-italic text-[9px] normal-case text-black">
+                    R
+                  </span>
+                  Portfolio
+                  <span className="ml-auto normal-case tracking-normal">now</span>
+                </div>
+                <p className="mt-1.5 text-[11px] font-bold leading-snug">Raihan Ghifari</p>
+                <p className="text-[10px] leading-snug text-white/70">
+                  Mobile Engineer · Android & iOS. Unlock to see my work.
+                </p>
               </motion.div>
 
-              <div className="absolute bottom-10 left-1/2 h-1 w-24 -translate-x-1/2 overflow-hidden rounded-full bg-black/10">
-                <motion.div
-                  className="h-full origin-left bg-cream"
-                  initial={{ scaleX: 0 }}
-                  animate={at('boot') ? { scaleX: 1 } : {}}
-                  transition={{ duration: 0.85, ease: 'easeInOut' }}
-                />
+              {/* bottom: shortcuts + hint + home indicator */}
+              <div className="mt-auto w-full px-5 pb-2">
+                <div className="flex justify-between">
+                  {[Flashlight, Camera].map((Icon, i) => (
+                    <span
+                      key={i}
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 backdrop-blur-md"
+                    >
+                      <Icon size={14} />
+                    </span>
+                  ))}
+                </div>
+                <motion.p
+                  className="mt-3 text-center text-[10px] font-medium text-white/70"
+                  animate={unlocked ? {} : { y: [0, -4, 0], opacity: [0.6, 1, 0.6] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  Swipe up to unlock
+                </motion.p>
+                <span className="mx-auto mt-2 block h-1 w-24 rounded-full bg-white/80" />
               </div>
+            </motion.div>
+          </motion.div>
 
-              {/* screen off → on */}
-              <motion.div
-                className="pointer-events-none absolute inset-0 bg-[#0b0b0b]"
-                animate={{ opacity: at('boot') ? 0 : 1 }}
-                transition={{ duration: 0.4 }}
-              />
-            </div>
-          </div>
-        </motion.div>
-
-        {/* case */}
-        <motion.div
-          className="absolute -inset-[9px] z-10 rounded-[3.1rem] bg-gradient-to-br from-[#efede6] to-[#cdc9bd] shadow-[inset_0_2px_6px_rgba(255,255,255,0.7),0_20px_40px_rgba(0,0,0,0.15)]"
-          animate={
-            at('uncase')
-              ? { y: '120%', opacity: 0, rotate: 6 }
-              : { y: 0, opacity: 1, rotate: 0 }
-          }
-          transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
-        >
-          <div className="absolute left-[9px] top-[9px] h-[92px] w-[92px] rounded-[1.6rem] bg-[#1a1a1a]">
-            <CameraModule />
-          </div>
-          <span className="absolute inset-x-0 bottom-12 text-center text-[10px] font-bold uppercase tracking-[0.35em] text-black/30">
-            Raihan
-          </span>
-        </motion.div>
+          {/* screen off → wakes up */}
+          <motion.div
+            className="pointer-events-none absolute inset-0 bg-black"
+            animate={{ opacity: screenOn ? 0 : 1 }}
+            transition={{ duration: 0.5 }}
+          />
+        </div>
       </motion.div>
 
       <motion.span
-        className="absolute bottom-8 text-xs uppercase tracking-[0.3em] text-gray-400"
+        className="absolute bottom-8 px-6 text-center text-xs uppercase tracking-[0.3em] text-gray-400"
         initial={{ opacity: 0 }}
-        animate={{ opacity: at('zoom') ? 0 : 1 }}
-        transition={{ delay: 0.6 }}
+        animate={{ opacity: unlocked ? 0 : 1 }}
+        transition={{ delay: unlocked ? 0 : 1.2 }}
       >
-        Tap to skip
+        {nudged > 0 ? 'Drag the screen up ↑' : 'Swipe up to unlock'}
       </motion.span>
     </motion.div>
   )
